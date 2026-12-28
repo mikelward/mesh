@@ -19,9 +19,9 @@ describe('ci.yml concurrency', () => {
     expect(workflow.match(/^concurrency:/gm).length).toBe(1);
   });
 
-  it('groups a pull request by its number, a dispatch by the PR it names, and main by commit', () => {
+  it('groups a pull request by event and number, a dispatch by the PR it names, and main by commit', () => {
     expect(block[1]).toContain(
-      `  group: ci-\${{ ${MAIN} && format('main-{0}', github.sha) || github.event.pull_request.number || inputs.pr || github.ref }}\n`,
+      `  group: ci-\${{ ${MAIN} && format('main-{0}', github.sha) || format('{0}-{1}', github.event_name, github.event.pull_request.number || inputs.pr || github.ref) }}\n`,
     );
   });
 
