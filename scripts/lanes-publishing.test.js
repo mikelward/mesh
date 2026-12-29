@@ -36,6 +36,20 @@ test("every checkout of this repository names the pull request's merge ref", () 
   }
 });
 
-test("the required `lanes` job is never skipped", () => {
-  assert.match(jobs.get("lanes"), /\n {4}if: always\(\)\n/);
+test("finalize publishes a verdict however the jobs it reports on ended", () => {
+  const finalize = jobs.get("finalize");
+  assert.match(finalize, /\n {4}if: \$\{\{ !cancelled\(\) && /);
+  assert.match(finalize, /\n {10}mode: gate\n/);
+  // `stable` runs only on main, as an early warning, and never gates.
+  const others = [...jobs.keys()].filter((name) => name !== "finalize" && name !== "stable");
+  const needs = finalize.match(/\n {4}needs: \[(.*)\]\n/)[1].split(", ");
+  assert.deepEqual(needs.sort(), others.sort());
+  for (const name of others.filter((name) => name !== "init" && name !== "classify")) {
+    assert.ok(finalize.includes(`\n            ${name}=\${{ needs.${name}.result }}\n`), name);
+  }
+});
+
+test("a pull request starts one run, from main's copy of this file", () => {
+  assert.match(workflow, /^ {2}pull_request_target:$/m);
+  assert.doesNotMatch(workflow, /^ {2}pull_request:/m);
 });
