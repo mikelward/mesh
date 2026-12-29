@@ -4,31 +4,6 @@ The working front — concrete, checkable tasks for the current and next
 milestone. The stable milestone arc is in [`ROADMAP.md`](ROADMAP.md); update this
 file as tasks land.
 
-## Finish the gate → lanes check rename
-
-The consumer-facing required check was renamed from `gate` to `lanes`
-(mikelward/lanes#9). `lanes` now runs alongside `gate` in ci.yml (both
-green), but two steps remain, outside what a session without ruleset API
-access can do:
-
-- [ ] Flip the ruleset to require `lanes` instead of `gate`, now that
-      `lanes` has reported on a `pull_request` run here: `repo-rules
-      mikelward/mesh lanes ...` (naming every check the ruleset should
-      require — `mikelward/scripts`' tool).
-- [ ] Once the ruleset requires `lanes`, delete the now-redundant `gate`
-      job in a follow-up PR.
-
-## Require zizmor in the ruleset
-
-- [ ] **Add `zizmor` to the ruleset's required set** once it has reported
-      on a `pull_request` run here: the zizmor workflow runs unfiltered on
-      every PR precisely so it can be required (a paths-filtered workflow
-      creates no check run at all on a non-matching PR, which a ruleset
-      waits on forever) — the posture piloted in mikelward/lanes and
-      mikelward/ci-commit-artifact, rolled out fleet-wide. `repo-rules
-      mikelward/mesh` with no arguments applies the standard `lanes codex
-      zizmor` set (once the rename above has also landed).
-
 ## Decisions needing review
 
 Calls autopilot made without asking, each one chosen for being cheap to undo.
